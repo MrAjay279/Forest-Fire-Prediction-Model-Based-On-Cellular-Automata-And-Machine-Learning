@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Forest Fire Prediction based on Cellular Automata and Machine Learning</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Times, Arial, sans-serif;
+    }
+    body, html {
+      height: 100%;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: #e74c3c;
+      color: white;
+      text-align: center;
+      padding: 2rem;
+      font-size: 1.75rem;
+      font-weight: bold;
+    }
+    main {
+      flex: 1;
+      background-image: url('{{ url_for("static", filename="bg.jpg") }}');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem;
+      gap: 1.5rem;
+      position: relative;
+    }
+    .home-btn {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+    }
+    h2 {
+      color: white;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+    }
+    form {
+      background: rgba(255,255,255,0.9);
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 2rem;
+      position: relative;
+    }
+    label {
+      font-weight: bold;
+      align-self: center;
+    }
+    input[type="number"] {
+      padding: 0.5rem;
+      border: 2px solid #333;
+      border-radius: 4px;
+      width: 100%;
+    }
+    .model-btns {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .clear-btn {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin-top: 2rem;
+    }
+    .full-width {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+    .btn {
+      background: white;
+      color: #333;
+      border: 4px solid #333;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn:hover {
+      background: #333;
+      color: white;
+    }
+    .result {
+      margin-top: 1rem;
+      color: white;
+      font-size: 1.25rem;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+    }
+    footer {
+      background: #000;
+      color: white;
+      text-align: center;
+      padding: 0.75rem;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>FOREST FIRE PREDICTION BASED ON CELLULAR AUTOMATA AND MACHINE LEARNING</header>
+    <main>
+      <div class="home-btn">
+        <button class="btn" onclick="location.href='/'">🏠 Home</button>
+      </div>
+
+      <h2>Enter Environmental Data</h2>
+      <form id="predictionForm" method="POST">
+        {% for feature in ['Temperature', 'RH', 'Ws', 'Rain', 'FFMC', 'DMC', 'DC', 'ISI', 'BUI', 'FWI'] %}
+          <label for="{{ feature }}">{{ feature }}:</label>
+          <input type="number" step="any" name="{{ feature }}" id="{{ feature }}" required>
+        {% endfor %}
+
+        <div class="model-btns">
+          <button type="button" name="model" value="RandomForest" class="btn model-btn">Random Forest</button>
+          <button type="button" name="model" value="DecisionTree" class="btn model-btn">Decision Tree</button>
+          <button type="button" name="model" value="XGBoost" class="btn model-btn">XGBoost</button>
+        </div>
+
+        <div class="clear-btn">
+          <button type="button" id="clearBtn" class="btn">Clear</button>
+        </div>
+      </form>
+
+      {% if prediction %}
+        <div class="result">{{ prediction }}</div>
+      {% endif %}
+    </main>
+    <footer>© Made with love by CMRTC 2025.</footer>
+  </div>
+
+  <script>
+    // Handle model button clicks
+    document.querySelectorAll('.model-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        const form = document.getElementById('predictionForm');
+        const formData = new FormData(form);
+        formData.append('model', this.value);
+
+        // Submit form programmatically without resetting
+        fetch('/predict', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.text())
+        .then(html => {
+          // Update only the result section
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const newResult = doc.querySelector('.result');
+          const currentResult = document.querySelector('.result');
+          if (newResult && currentResult) {
+            currentResult.textContent = newResult.textContent;
+          } else if (newResult) {
+            const main = document.querySelector('main');
+            main.appendChild(newResult);
+          }
+        })
+        .catch(error => console.error('Error:', error));
+      });
+    });
+
+    // Handle clear button
+    document.getElementById("clearBtn").addEventListener("click", function() {
+      document.getElementById("predictionForm").reset();
+      const result = document.querySelector('.result');
+      if (result) result.remove(); // Clear the result display
+    });
+  </script>
+</body>
+</html>

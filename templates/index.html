@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Forest Fire Prediction based on Cellular Automata and Machine Learning</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Times, Arial, sans-serif;
+    }
+
+    body, html {
+      height: 100%;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    header {
+      background: #e74c3c;
+      color: white;
+      text-align: center;
+      padding: 2rem; /* Increased padding to make the header taller */
+      font-size: 1.75rem; /* Adjust font size to match the increased height */
+      font-weight: bold;
+    }
+
+    main {
+      flex: 1;
+      /* use static URL for the background image */
+      background-image: url('{{ url_for("static", filename="bg.jpg") }}');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .btn {
+      background: white;
+      color: #333;
+      border: 4px solid #333;
+      border-radius: 8px;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn:hover {
+      background: #333;
+      color: white;
+    }
+
+    footer {
+      background:rgb(0, 0, 0);
+      color: white;
+      padding: 2rem;
+      text-align: center;
+      padding: 0.75rem;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      FOREST FIRE PREDICTION BASED ON CELLULAR AUTOMATA AND MACHINE LEARNING
+    </header>
+    <main>
+      <div class="button-row">
+        <button class="btn" onclick="location.href='/predict'">🔍 Fire Risk Prediction</button>
+        <button class="btn" onclick="location.href='/simulate'">⚙️ Fire Spread Simulation</button>
+        <button class="btn" onclick="location.href='/charts'">📊 Charts</button>
+      </div>
+    </main>
+    <footer>
+      &copy; Made with love by CMRTC 2025.
+    </footer>
+  </div>
+</body>
+</html>
